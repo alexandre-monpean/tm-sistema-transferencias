@@ -1,0 +1,19 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Angular
+node_modules/
+dist/
+.angular/cache/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs e configurações sensíveis
+*.log
+.env
