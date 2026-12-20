@@ -1,5 +1,7 @@
 package br.com.monpean.transferencias.service;
 
+import br.com.monpean.transferencias.exception.DataTransferenciaInvalidaException;
+import br.com.monpean.transferencias.exception.TaxaNaoAplicavelException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -13,11 +15,11 @@ public class CalculadoraTransferenciaService {
 
         //fail fast
         if (diasEntre < 0) {
-            throw new IllegalArgumentException("A data de transferência não pode ser anterior à data de agendamento.");
+            throw new DataTransferenciaInvalidaException("A data de transferência não pode ser anterior à data de agendamento.");
         }
 
         if (diasEntre > 50) {
-            throw new IllegalArgumentException("Não é possível agendar transferências com mais de 50 dias de antecedência.");
+            throw new TaxaNaoAplicavelException("Não é possível agendar transferências com mais de 50 dias de antecedência.");
         }
 
         if (diasEntre == 0) {
