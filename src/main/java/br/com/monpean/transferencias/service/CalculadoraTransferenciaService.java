@@ -5,6 +5,7 @@ import br.com.monpean.transferencias.exception.TaxaNaoAplicavelException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
@@ -22,20 +23,21 @@ public class CalculadoraTransferenciaService {
             throw new TaxaNaoAplicavelException("Não é possível agendar transferências com mais de 50 dias de antecedência.");
         }
 
+        BigDecimal taxa;
         if (diasEntre == 0) {
-            return valor.multiply(new BigDecimal("0.025")).add(new BigDecimal("3"));
+            taxa = valor.multiply(new BigDecimal("0.025")).add(new BigDecimal("3"));
         } else if (diasEntre <= 10) {
-            return new BigDecimal("12");
+            taxa = new BigDecimal("12");
         } else if (diasEntre <= 20) {
-            return valor.multiply(new BigDecimal("0.082"));
+            taxa = valor.multiply(new BigDecimal("0.082"));
         } else if (diasEntre <= 30) {
-            return valor.multiply(new BigDecimal("0.069"));
+            taxa = valor.multiply(new BigDecimal("0.069"));
         } else if (diasEntre <= 40) {
-            return valor.multiply(new BigDecimal("0.047"));
-        } else if (diasEntre <= 50) {
-            return valor.multiply(new BigDecimal("0.017"));
+            taxa = valor.multiply(new BigDecimal("0.047"));
+        } else {
+            taxa = valor.multiply(new BigDecimal("0.017"));
         }
 
-        return BigDecimal.ZERO;
+        return taxa.setScale(2, RoundingMode.HALF_UP);
     }
 }

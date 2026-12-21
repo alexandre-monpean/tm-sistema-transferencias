@@ -22,11 +22,25 @@ class CalculadoraTransferenciaServiceTest {
     }
 
     @Test
+    void deveArredondarTaxaParaDuasCasasDecimais() {
+        var taxa = calculadora.calcularTaxa(new BigDecimal("123.45"), dataAgendamento, dataAgendamento);
+
+        assertThat(taxa).isEqualTo(new BigDecimal("6.09"));
+    }
+
+    @Test
+    void deveArredondarMeioCentavoParaCima() {
+        var taxa = calculadora.calcularTaxa(new BigDecimal("123.40"), dataAgendamento, dataAgendamento);
+
+        assertThat(taxa).isEqualTo(new BigDecimal("6.09"));
+    }
+
+    @Test
     void deveCalcularTaxaParaTransferenciaEntreUmeDezDias() {
         var dataTransferencia = dataAgendamento.plusDays(10);
         var taxa = calculadora.calcularTaxa(valor, dataAgendamento, dataTransferencia);
 
-        assertThat(taxa).isEqualByComparingTo((new BigDecimal("12.00")));
+        assertThat(taxa).isEqualTo(new BigDecimal("12.00"));
     }
 
     @Test
