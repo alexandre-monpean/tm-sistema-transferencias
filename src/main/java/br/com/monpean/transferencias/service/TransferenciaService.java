@@ -19,9 +19,11 @@ public class TransferenciaService {
 
     @Transactional
     public Transferencia agendarTransferencia(TransferenciaRequest transferenciaRequest) {
+        LocalDate dataAgendamento = LocalDate.now();
+
         BigDecimal taxa = calculadoraTransferenciaService.calcularTaxa(
                 transferenciaRequest.getValor(),
-                LocalDate.now(),
+                dataAgendamento,
                 transferenciaRequest.getDataTransferencia());
 
         Transferencia transferencia = Transferencia.builder()
@@ -29,7 +31,7 @@ public class TransferenciaService {
                 .contaDestino(transferenciaRequest.getContaDestino())
                 .valor(transferenciaRequest.getValor())
                 .taxa(taxa)
-                .dataAgendamento(LocalDate.now())
+                .dataAgendamento(dataAgendamento)
                 .dataTransferencia(transferenciaRequest.getDataTransferencia())
                 .build();
 
