@@ -24,9 +24,10 @@
 
     </div>
 
-    <p class="text-muted">{{subtitulo}}</p>
+    <p class="text-muted">{{ subtitulo }}</p>
 
     <form @submit.prevent="agendarTransferencia">
+        <h2 class="h4 mt-4">Nova transferência</h2>
         <div class="row">
 
             <div class="col-md-6 mb-3">
@@ -35,6 +36,8 @@
                 </label>
                 <input type="text"
                        id="contaOrigem"
+                       placeholder="Ex.: 0000001234"
+                       aria-describedby="ajuda-contaOrigem"
                        class="form-control"
                        maxlength="10"
                        minlength="10"
@@ -42,6 +45,7 @@
                        pattern="[0-9]{10}"
                        v-model="transferencia.contaOrigem"
                        required>
+                <div id="ajuda-contaOrigem" class="form-text">Informe os 10 dígitos da conta de origem, incluindo os zeros à esquerda.</div>
 
             </div>
             <div class="col-md-6 mb-3">
@@ -52,6 +56,8 @@
 
                 <input type="text"
                        id="contaDestino"
+                       placeholder="Ex.: 0000005678"
+                       aria-describedby="ajuda-contaDestino"
                        class="form-control"
                        maxlength="10"
                        minlength="10"
@@ -59,19 +65,25 @@
                        pattern="[0-9]{10}"
                        v-model="transferencia.contaDestino"
                        required>
+                <div id="ajuda-contaDestino" class="form-text">Informe os 10 dígitos da conta de destino, incluindo os zeros à esquerda.</div>
             </div>
             <div class="col-md-6 mb-3">
                 <label for="valor" class="form-label">
-                    Valor
+                    Valor da transferência
                 </label>
-
-                <input type="number"
-                       id="valor"
-                       class="form-control"
-                       step="0.01"
-                       min="0.01"
-                       v-model="transferencia.valor"
-                       required>
+                <div class="input-group">
+                    <span class="input-group-text" id="moeda">R$</span>
+                    <input type="number"
+                           id="valor"
+                           class="form-control"
+                           placeholder="0,00"
+                           aria-describedby="moeda ajuda-valor"
+                           step="0.01"
+                           min="0.01"
+                           v-model="transferencia.valor"
+                           required>
+                </div>
+                <div id="ajuda-valor" class="form-text">Valor mínimo de R$ 0,01. Use até duas casas decimais.</div>
             </div>
             <div class="col-md-6 mb-3">
                 <label for="dataTransferencia" class="form-label">
@@ -81,8 +93,37 @@
                 <input type="date"
                        id="dataTransferencia"
                        class="form-control"
+                       aria-describedby="ajuda-data"
+                       :min="dataMinima"
+                       :max="dataMaxima"
+                       @focus="atualizarLimitesData"
                        v-model="transferencia.dataTransferencia"
                        required>
+                <div id="ajuda-data" class="form-text">
+                    Escolha uma data de hoje até {{ formatarData(dataMaxima) }} (50 dias).
+                </div>
+            </div>
+            <div class="col-12 mb-3">
+                <details>
+                    <summary class="text-primary">Consultar tabela de taxas</summary>
+                    <table class="table table-sm mt-2 mb-1">
+                        <thead>
+                        <tr>
+                            <th scope="col">Prazo a partir de hoje</th>
+                            <th scope="col">Taxa</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>Hoje</td><td>R$ 3,00 + 2,5%</td></tr>
+                        <tr><td>1 a 10 dias</td><td>R$ 12,00</td></tr>
+                        <tr><td>11 a 20 dias</td><td>8,2%</td></tr>
+                        <tr><td>21 a 30 dias</td><td>6,9%</td></tr>
+                        <tr><td>31 a 40 dias</td><td>4,7%</td></tr>
+                        <tr><td>41 a 50 dias</td><td>1,7%</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="form-text">Os percentuais incidem sobre o valor da transferência.</p>
+                </details>
             </div>
             <div class="col-12 text-end">
                 <button type="button"

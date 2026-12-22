@@ -7,6 +7,19 @@ function criarTransferenciaVazia() {
     }
 }
 
+function calcularLimitesData(hoje = new Date()) {
+    const limite = new Date(hoje)
+    limite.setDate(limite.getDate() + 50)
+
+    function dataLocal(data) {
+        const mes = String(data.getMonth() + 1).padStart(2, '0')
+        const dia = String(data.getDate()).padStart(2, '0')
+        return data.getFullYear() + '-' + mes + '-' + dia
+    }
+
+    return { dataMinima: dataLocal(hoje), dataMaxima: dataLocal(limite) }
+}
+
 const app = Vue.createApp({
 
     data() {
@@ -19,6 +32,7 @@ const app = Vue.createApp({
             extrato: [],
             carregandoExtrato: false,
             erroExtrato: '',
+            ...calcularLimitesData(),
             transferencia: criarTransferenciaVazia()
         }
     },
@@ -26,6 +40,12 @@ const app = Vue.createApp({
         this.consultarExtrato()
     },
     methods: {
+        atualizarLimitesData() {
+            const limites = calcularLimitesData()
+            this.dataMinima = limites.dataMinima
+            this.dataMaxima = limites.dataMaxima
+        },
+
         async agendarTransferencia() {
             if (this.enviando) {
                 return
