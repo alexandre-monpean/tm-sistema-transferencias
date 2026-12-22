@@ -7,19 +7,6 @@ function criarTransferenciaVazia() {
     }
 }
 
-function calcularLimitesData(hoje = new Date()) {
-    const limite = new Date(hoje)
-    limite.setDate(limite.getDate() + 50)
-
-    function dataLocal(data) {
-        const mes = String(data.getMonth() + 1).padStart(2, '0')
-        const dia = String(data.getDate()).padStart(2, '0')
-        return data.getFullYear() + '-' + mes + '-' + dia
-    }
-
-    return { dataMinima: dataLocal(hoje), dataMaxima: dataLocal(limite) }
-}
-
 const app = Vue.createApp({
 
     data() {
@@ -32,7 +19,6 @@ const app = Vue.createApp({
             extrato: [],
             carregandoExtrato: false,
             erroExtrato: '',
-            ...calcularLimitesData(),
             transferencia: criarTransferenciaVazia()
         }
     },
@@ -40,10 +26,14 @@ const app = Vue.createApp({
         this.consultarExtrato()
     },
     methods: {
-        atualizarLimitesData() {
-            const limites = calcularLimitesData()
-            this.dataMinima = limites.dataMinima
-            this.dataMaxima = limites.dataMaxima
+        notificar(mensagem, erro = false) {
+            this.mensagem = mensagem
+            this.erro = erro
+            this.$nextTick(() => {
+                const elemento = this.$refs.notificacao
+                bootstrap.Toast.getInstance(elemento)?.dispose()
+                new bootstrap.Toast(elemento, { delay: 3000 }).show()
+            })
         },
 
         async agendarTransferencia() {
@@ -53,7 +43,6 @@ const app = Vue.createApp({
 
             try {
                 this.enviando = true
-                this.mensagem = ''
                 const response = await fetch('/api/agendar', {
                     method: 'POST',
                     headers: {
@@ -65,21 +54,17 @@ const app = Vue.createApp({
                 const dados = await response.json()
 
                 if (response.ok) {
-                    this.erro = false
-                    this.mensagem = 'Transferência agendada com sucesso!'
+                    this.notificar('Transferência agendada com sucesso!')
 
                     this.limparFormulario()
                     await this.consultarExtrato()
 
                 } else {
-                    this.erro = true
-                    this.mensagem = dados.message ||
-                        'Erro ao agendar transferência.'
+                    this.notificar(dados.message || 'Erro ao agendar transferência.', true)
                 }
 
             } catch (error) {
-                this.erro = true
-                this.mensagem = 'Não foi possível concluir a solicitação.'
+                this.notificar('Não foi possível concluir a solicitação.', true)
                 console.error(error)
             } finally {
                 this.enviando = false

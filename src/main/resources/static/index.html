@@ -16,12 +16,16 @@
 <div id="app" class="container mt-5">
 
     <h1>{{ titulo }}</h1>
-    <div v-if="mensagem"
-         class="alert"
-         :class="erro ? 'alert-danger' : 'alert-success'">
-
-        {{ mensagem }}
-
+    <div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+        <div ref="notificacao" class="toast align-items-center border-0"
+             :class="erro ? 'text-bg-danger' : 'text-bg-success'"
+             :role="erro ? 'alert' : 'status'">
+            <div class="d-flex">
+                <div class="toast-body">{{ mensagem }}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast" aria-label="Fechar"></button>
+            </div>
+        </div>
     </div>
 
     <p class="text-muted">{{ subtitulo }}</p>
@@ -83,7 +87,7 @@
                            v-model="transferencia.valor"
                            required>
                 </div>
-                <div id="ajuda-valor" class="form-text">Valor mínimo de R$ 0,01. Use até duas casas decimais.</div>
+                <div id="ajuda-valor" class="form-text">Informe o valor em reais com até duas casas decimais.</div>
             </div>
             <div class="col-md-6 mb-3">
                 <label for="dataTransferencia" class="form-label">
@@ -94,36 +98,11 @@
                        id="dataTransferencia"
                        class="form-control"
                        aria-describedby="ajuda-data"
-                       :min="dataMinima"
-                       :max="dataMaxima"
-                       @focus="atualizarLimitesData"
                        v-model="transferencia.dataTransferencia"
                        required>
                 <div id="ajuda-data" class="form-text">
-                    Escolha uma data de hoje até {{ formatarData(dataMaxima) }} (50 dias).
+                    Selecione a data desejada para a transferência.
                 </div>
-            </div>
-            <div class="col-12 mb-3">
-                <details>
-                    <summary class="text-primary">Consultar tabela de taxas</summary>
-                    <table class="table table-sm mt-2 mb-1">
-                        <thead>
-                        <tr>
-                            <th scope="col">Prazo a partir de hoje</th>
-                            <th scope="col">Taxa</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr><td>Hoje</td><td>R$ 3,00 + 2,5%</td></tr>
-                        <tr><td>1 a 10 dias</td><td>R$ 12,00</td></tr>
-                        <tr><td>11 a 20 dias</td><td>8,2%</td></tr>
-                        <tr><td>21 a 30 dias</td><td>6,9%</td></tr>
-                        <tr><td>31 a 40 dias</td><td>4,7%</td></tr>
-                        <tr><td>41 a 50 dias</td><td>1,7%</td></tr>
-                        </tbody>
-                    </table>
-                    <p class="form-text">Os percentuais incidem sobre o valor da transferência.</p>
-                </details>
             </div>
             <div class="col-12 text-end">
                 <button type="button"
@@ -199,6 +178,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
 
 </body>
