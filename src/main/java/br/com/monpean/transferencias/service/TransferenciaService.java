@@ -5,13 +5,13 @@ import br.com.monpean.transferencias.dto.TransferenciaResponse;
 import br.com.monpean.transferencias.entity.Transferencia;
 import br.com.monpean.transferencias.repository.TransferenciaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -41,9 +41,7 @@ public class TransferenciaService {
         return new TransferenciaResponse(salva);
     }
 
-    public List<TransferenciaResponse> consultarExtrato() {
-        return transferenciaRepository.findAll().stream()
-                .map(TransferenciaResponse::new)
-                .collect(Collectors.toList());
+    public Page<TransferenciaResponse> consultarExtrato(Pageable paginacao) {
+        return transferenciaRepository.findAll(paginacao).map(TransferenciaResponse::new);
     }
 }

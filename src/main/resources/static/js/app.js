@@ -17,6 +17,9 @@ const app = Vue.createApp({
             erro: false,
             enviando: false,
             extrato: [],
+            paginaAtual: 0,
+            totalPaginas: 0,
+            consultaExtrato: null,
             carregandoExtrato: false,
             erroExtrato: '',
             transferencia: criarTransferenciaVazia()
@@ -71,24 +74,30 @@ const app = Vue.createApp({
             }
         },
 
-        async consultarExtrato() {
+        async consultarExtrato(pagina = 0) {
+            this.consultaExtrato?.abort()
+            const consulta = new AbortController()
+            this.consultaExtrato = consulta
             this.erroExtrato = ''
             this.carregandoExtrato = true
 
             try {
-                const response = await fetch('/api/extrato')
+                const response = await fetch(`/api/extrato?page=${pagina}`, { signal: consulta.signal })
                 const dados = await response.json()
 
                 if (response.ok) {
-                    this.extrato = dados
+                    this.extrato = dados.content
+                    this.paginaAtual = dados.number
+                    this.totalPaginas = dados.totalPages
                 } else {
                     this.erroExtrato = dados.message || 'Erro ao consultar extrato.'
                 }
             } catch (error) {
+                if (consulta.signal.aborted) return
                 this.erroExtrato = 'Não foi possível consultar o extrato.'
                 console.error(error)
             } finally {
-                this.carregandoExtrato = false
+                if (!consulta.signal.aborted) this.carregandoExtrato = false
             }
         },
 
