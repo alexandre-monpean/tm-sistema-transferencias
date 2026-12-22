@@ -7,13 +7,18 @@ const app = Vue.createApp({
             mensagem: '',
             erro: false,
             enviando: false,
+            extrato: [],
             transferencia: {
                 contaOrigem: '',
                 contaDestino: '',
                 valor: null,
                 dataTransferencia: ''
             }
+
         }
+    },
+    mounted() {
+        this.consultarExtrato()
     },
     methods: {
         async agendarTransferencia() {
@@ -37,6 +42,9 @@ const app = Vue.createApp({
                 if (response.ok) {
                     this.erro = false
                     this.mensagem = 'Transferência agendada com sucesso!'
+
+                    await this.consultarExtrato()
+
                 } else {
                     this.erro = true
                     this.mensagem = dados.message ||
@@ -50,6 +58,35 @@ const app = Vue.createApp({
             } finally {
                 this.enviando = false
             }
+        },
+
+        async consultarExtrato() {
+            try {
+                const response = await fetch('/api/extrato')
+                const dados = await response.json()
+
+                if (response.ok) {
+                    this.extrato = dados
+                } else {
+                    this.erro = true
+                    this.mensagem = dados.message || 'Erro ao consultar extrato.'
+                }
+            } catch (error) {
+                this.erro = true
+                this.mensagem = 'Não foi possível consultar o extrato.'
+                console.error(error)
+            }
+        },
+
+        formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor)
+        },
+
+        formatarData(data) {
+            return data.split('-').reverse().join('/')
         }
     }
 })
