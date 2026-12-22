@@ -1,7 +1,7 @@
 package br.com.monpean.transferencias.service;
 
-import br.com.monpean.transferencias.Transferencia;
 import br.com.monpean.transferencias.dto.TransferenciaRequest;
+import br.com.monpean.transferencias.entity.Transferencia;
 import br.com.monpean.transferencias.repository.TransferenciaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

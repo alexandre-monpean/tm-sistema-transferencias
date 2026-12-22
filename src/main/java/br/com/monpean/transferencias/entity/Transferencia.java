@@ -1,4 +1,4 @@
-package br.com.monpean.transferencias;
+package br.com.monpean.transferencias.entity;
 
 import lombok.*;
 
