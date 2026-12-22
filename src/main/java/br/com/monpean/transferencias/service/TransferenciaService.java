@@ -1,6 +1,7 @@
 package br.com.monpean.transferencias.service;
 
 import br.com.monpean.transferencias.dto.TransferenciaRequest;
+import br.com.monpean.transferencias.dto.TransferenciaResponse;
 import br.com.monpean.transferencias.entity.Transferencia;
 import br.com.monpean.transferencias.repository.TransferenciaRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,7 +20,7 @@ public class TransferenciaService {
     private final TransferenciaRepository transferenciaRepository;
 
     @Transactional
-    public Transferencia agendarTransferencia(TransferenciaRequest transferenciaRequest) {
+    public TransferenciaResponse agendarTransferencia(TransferenciaRequest transferenciaRequest) {
         LocalDate dataAgendamento = LocalDate.now();
 
         BigDecimal taxa = calculadoraTransferenciaService.calcularTaxa(
@@ -35,10 +37,13 @@ public class TransferenciaService {
                 .dataTransferencia(transferenciaRequest.getDataTransferencia())
                 .build();
 
-        return transferenciaRepository.save(transferencia);
+        Transferencia salva = transferenciaRepository.save(transferencia);
+        return new TransferenciaResponse(salva);
     }
 
-    public List<Transferencia> consultarExtrato() {
-        return transferenciaRepository.findAll();
+    public List<TransferenciaResponse> consultarExtrato() {
+        return transferenciaRepository.findAll().stream()
+                .map(TransferenciaResponse::new)
+                .collect(Collectors.toList());
     }
 }
