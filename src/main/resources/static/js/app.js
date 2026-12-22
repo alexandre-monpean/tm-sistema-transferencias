@@ -1,3 +1,12 @@
+function criarTransferenciaVazia() {
+    return {
+        contaOrigem: '',
+        contaDestino: '',
+        valor: null,
+        dataTransferencia: ''
+    }
+}
+
 const app = Vue.createApp({
 
     data() {
@@ -8,13 +17,9 @@ const app = Vue.createApp({
             erro: false,
             enviando: false,
             extrato: [],
-            transferencia: {
-                contaOrigem: '',
-                contaDestino: '',
-                valor: null,
-                dataTransferencia: ''
-            }
-
+            carregandoExtrato: false,
+            erroExtrato: '',
+            transferencia: criarTransferenciaVazia()
         }
     },
     mounted() {
@@ -22,11 +27,11 @@ const app = Vue.createApp({
     },
     methods: {
         async agendarTransferencia() {
-            try {
-                if (this.enviando) {
-                    return
-                }
+            if (this.enviando) {
+                return
+            }
 
+            try {
                 this.enviando = true
                 this.mensagem = ''
                 const response = await fetch('/api/agendar', {
@@ -43,6 +48,7 @@ const app = Vue.createApp({
                     this.erro = false
                     this.mensagem = 'Transferência agendada com sucesso!'
 
+                    this.limparFormulario()
                     await this.consultarExtrato()
 
                 } else {
@@ -61,6 +67,9 @@ const app = Vue.createApp({
         },
 
         async consultarExtrato() {
+            this.erroExtrato = ''
+            this.carregandoExtrato = true
+
             try {
                 const response = await fetch('/api/extrato')
                 const dados = await response.json()
@@ -68,13 +77,13 @@ const app = Vue.createApp({
                 if (response.ok) {
                     this.extrato = dados
                 } else {
-                    this.erro = true
-                    this.mensagem = dados.message || 'Erro ao consultar extrato.'
+                    this.erroExtrato = dados.message || 'Erro ao consultar extrato.'
                 }
             } catch (error) {
-                this.erro = true
-                this.mensagem = 'Não foi possível consultar o extrato.'
+                this.erroExtrato = 'Não foi possível consultar o extrato.'
                 console.error(error)
+            } finally {
+                this.carregandoExtrato = false
             }
         },
 
@@ -87,7 +96,11 @@ const app = Vue.createApp({
 
         formatarData(data) {
             return data.split('-').reverse().join('/')
-        }
+        },
+
+        limparFormulario() {
+            this.transferencia = criarTransferenciaVazia()
+        },
     }
 })
 

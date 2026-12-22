@@ -23,6 +23,7 @@
         {{ mensagem }}
 
     </div>
+
     <p class="text-muted">{{subtitulo}}</p>
 
     <form @submit.prevent="agendarTransferencia">
@@ -84,6 +85,13 @@
                        required>
             </div>
             <div class="col-12 text-end">
+                <button type="button"
+                        class="btn btn-outline-secondary me-2"
+                        :disabled="enviando"
+                        @click="limparFormulario">
+                    Limpar
+                </button>
+
                 <button type="submit"
                         class="btn btn-primary"
                         :disabled="enviando">
@@ -94,11 +102,23 @@
             </div>
         </div>
     </form>
+
     <section class="mt-5">
 
         <h2>Extrato de transferências</h2>
+        <div v-if="carregandoExtrato" class="text-center my-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+        </div>
 
-        <div v-if="extrato.length === 0"
+        <div v-else-if="erroExtrato"
+             class="alert alert-danger"
+             role="alert">
+            {{ erroExtrato }}
+        </div>
+
+        <div v-else-if="extrato.length === 0"
              class="alert alert-info">
             Nenhuma transferência agendada.
         </div>
