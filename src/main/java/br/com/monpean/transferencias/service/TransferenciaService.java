@@ -3,7 +3,6 @@ package br.com.monpean.transferencias.service;
 import br.com.monpean.transferencias.Transferencia;
 import br.com.monpean.transferencias.dto.TransferenciaRequest;
 import br.com.monpean.transferencias.repository.TransferenciaRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +16,6 @@ import java.util.List;
 public class TransferenciaService {
     private final CalculadoraTransferenciaService calculadoraTransferenciaService;
     private final TransferenciaRepository transferenciaRepository;
-    private final ObjectMapper objectMapper;
 
     @Transactional
     public Transferencia agendarTransferencia(TransferenciaRequest transferenciaRequest) {
@@ -26,14 +24,16 @@ public class TransferenciaService {
                 LocalDate.now(),
                 transferenciaRequest.getDataTransferencia());
 
-    Transferencia transferencia = objectMapper.convertValue(transferenciaRequest, Transferencia.class);
-        transferencia.setTaxa(taxa);
-        transferencia.setDataAgendamento(LocalDate.now());
+        Transferencia transferencia = Transferencia.builder()
+                .contaOrigem(transferenciaRequest.getContaOrigem())
+                .contaDestino(transferenciaRequest.getContaDestino())
+                .valor(transferenciaRequest.getValor())
+                .taxa(taxa)
+                .dataAgendamento(LocalDate.now())
+                .dataTransferencia(transferenciaRequest.getDataTransferencia())
+                .build();
 
-        transferencia = transferenciaRepository.save(transferencia);
-
-        return transferencia;
-
+        return transferenciaRepository.save(transferencia);
     }
 
     public List<Transferencia> consultarExtrato() {
