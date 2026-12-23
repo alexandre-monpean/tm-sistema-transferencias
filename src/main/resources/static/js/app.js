@@ -46,7 +46,7 @@ const app = Vue.createApp({
 
             try {
                 this.enviando = true
-                const response = await fetch('/api/agendar', {
+                const response = await fetch('/api/transferencias', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -82,7 +82,7 @@ const app = Vue.createApp({
             this.carregandoExtrato = true
 
             try {
-                const response = await fetch(`/api/extrato?page=${pagina}`, { signal: consulta.signal })
+                const response = await fetch(`/api/transferencias?page=${pagina}`, { signal: consulta.signal })
                 const dados = await response.json()
 
                 if (response.ok) {
